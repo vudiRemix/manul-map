@@ -5,7 +5,6 @@ import cn.net.rms.confluxmap.core.loadstate.ChunkLoadDetailMode;
 import cn.net.rms.confluxmap.core.loadstate.FullscreenDisplayMode;
 import cn.net.rms.confluxmap.core.portal.PortalKind;
 import cn.net.rms.confluxmap.core.predict.PredictionViewMode;
-import cn.net.rms.confluxmap.core.survey.SurveyReminderSchedule;
 import cn.net.rms.confluxmap.core.util.TileMath;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -333,18 +332,7 @@ public final class ConfluxConfig {
     /** Pan-settle debounce, clamped to 100..2000 ms. */
     public int predictionDebounceMs = 300;
 
-    /** Startup GitHub release probe; drives the chat notice and the fullscreen-map badge. */
-    public boolean updateCheckEnabled = true;
-
-    /** Permanent local opt-out for the unsupported-platform startup warning. */
-    public boolean unsupportedPlatformWarningDismissed;
-
-    /** Cumulative client-open time used only to schedule the optional survey chat reminder. */
-    public long surveyReminderGameOpenMillis;
-    /** Cumulative client-open time at which the next survey reminder becomes due. */
-    public long surveyReminderNextPromptAtMillis = SurveyReminderSchedule.FIRST_DELAY_MILLIS;
-    /** Permanent local opt-out selected through the survey reminder's chat action. */
-    public boolean surveyReminderDismissed;
+    // Manulcraft: update check, survey reminder and unsupported-platform warning are removed.
 
     public ConfluxConfig copy() {
         final ConfluxConfig c = new ConfluxConfig();
@@ -440,11 +428,6 @@ public final class ConfluxConfig {
             ? new ManualSeedConfig()
             : predictionManualSeeds.copy();
         c.predictionDebounceMs = predictionDebounceMs;
-        c.updateCheckEnabled = updateCheckEnabled;
-        c.unsupportedPlatformWarningDismissed = unsupportedPlatformWarningDismissed;
-        c.surveyReminderGameOpenMillis = surveyReminderGameOpenMillis;
-        c.surveyReminderNextPromptAtMillis = surveyReminderNextPromptAtMillis;
-        c.surveyReminderDismissed = surveyReminderDismissed;
         return c;
     }
 
@@ -681,10 +664,6 @@ public final class ConfluxConfig {
             crossWorldSeedObservations.normalize();
         }
         predictionDebounceMs = clamp(predictionDebounceMs, 100, 2000);
-        surveyReminderGameOpenMillis = Math.max(0L, surveyReminderGameOpenMillis);
-        if (surveyReminderNextPromptAtMillis <= 0L) {
-            surveyReminderNextPromptAtMillis = SurveyReminderSchedule.FIRST_DELAY_MILLIS;
-        }
     }
 
     private static int clamp(final int v, final int min, final int max) {

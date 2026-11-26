@@ -8,8 +8,6 @@ import cn.net.rms.confluxmap.core.predict.FlatBaseline;
 import cn.net.rms.confluxmap.core.predict.WorldPreset;
 import cn.net.rms.confluxmap.core.store.ServerInstanceIdStore;
 import cn.net.rms.confluxmap.core.store.WorldIdStore;
-import cn.net.rms.confluxmap.core.update.GithubReleaseFetcher;
-import cn.net.rms.confluxmap.core.update.UpdateCheckService;
 import cn.net.rms.confluxmap.nativepredict.NativeLib;
 import cn.net.rms.confluxmap.server.ServerConfig;
 import cn.net.rms.confluxmap.server.DatapackLangService;
@@ -180,16 +178,6 @@ final class PaperCompanion implements Listener {
             if (config.shareWaypoints) {
                 sharedWaypoints = loadSharedWaypoints();
             }
-        }
-        if (config.checkForUpdates) {
-            new UpdateCheckService(
-                plugin.getPluginMeta().getVersion(),
-                GithubReleaseFetcher.confluxMapReleases(plugin.getPluginMeta().getVersion()),
-                SHARED_LOGGER
-            ).checkAsync(info -> plugin.getSLF4JLogger().warn(
-                "Conflux Map {} is available (installed {}). Download: {}",
-                info.latestVersion(), info.currentVersion(), info.releaseUrl()
-            ));
         }
         pluginMessages = new PaperPluginMessageDispatcher();
         networking = new PaperNetworking(plugin, this, pluginMessages);

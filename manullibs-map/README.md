@@ -1,6 +1,6 @@
 # ManulLibs Map
 
-Client map for the ManulCraft Minecraft server (Fabric 1.21.4), built on a fork of
+Client map for the ManulCraft Minecraft server (Fabric, every Minecraft 1.21.x: 1.21 to 1.21.11; source is written for 1.21.11, older versions get small patches at build time), built on a fork of
 [Conflux Map](https://github.com/Conflux-Union/conflux-map). The fork lives in the parent
 directory of this repository; this folder holds the small mod that
 connects it to the server.
@@ -14,12 +14,15 @@ connects it to the server.
 
 ## Build
 
-1. In the parent directory (needs JDK 17 and 21):
-   `gradlew -PconfluxMaxVersion=1.21.4 :1.21.4:build :api:jar -x test`
-2. Copy `versions/1.21.4/build/libs/confluxmap-1.21.4-<ver>.jar` to
-   `libs/repo/ru/manulcraft/confluxmap-manul/<ver>-manul1/confluxmap-manul-<ver>-manul1.jar`
-   (with a minimal pom next to it) and `api/build/libs/api-<ver>.jar` to `libs/confluxmap-api.jar`.
-3. `gradlew build` → `build/libs/manullibs-map-<version>+1.21.4.jar` (the map fork is nested inside).
+1. In the parent directory (needs JDK 17 and 21), build the fork for every 1.21 group:
+   `gradle -PconfluxMaxVersion=1.21.11 :1.21.1:remapJar :1.21.3:remapJar :1.21.4:remapJar :1.21.5:remapJar :1.21.8:remapJar :1.21.9:remapJar :1.21.11:remapJar :api:jar -x test`
+   and copy `api/build/libs/api-<ver>.jar` to `libs/confluxmap-api.jar`.
+2. `python multiversion/build_variants.py` → `multiversion/dist/manullibs-map-<version>+<group>.jar`
+   for the groups 1.21.1 (1.21–1.21.1), 1.21.3 (1.21.2–1.21.3), 1.21.4, 1.21.5, 1.21.8 (1.21.6–1.21.8),
+   1.21.9 (1.21.9–1.21.10) and 1.21.11, each with its own build of the map fork nested inside.
+
+The fork has no update check, survey reminder or unsupported-platform screen: it makes no requests
+to GitHub and posts nothing to chat on its own.
 
 ## Server protocol
 

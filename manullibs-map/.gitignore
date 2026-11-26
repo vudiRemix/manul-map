@@ -3,3 +3,6 @@ build/
 run/
 libs/
 .kotlin/
+multiversion/work/
+multiversion/dist/
+__pycache__/

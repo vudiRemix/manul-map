@@ -15,5 +15,6 @@
   "manullibs.map.action.site.tooltip": "Открыть это место на map.manulcraft.com",
   "manullibs.map.mark_name.town": "Название метки для города",
   "manullibs.map.mark_name.public": "Название метки на сайте",
-  "manullibs.map.mark_name.field": "Название"
+  "manullibs.map.mark_name.field": "Название",
+  "key.category.manullibs.main": "ManulLibs (карта)"
 }

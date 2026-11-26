@@ -72,7 +72,6 @@ import cn.net.rms.confluxmap.core.tile.BiomeTileKeys;
 import cn.net.rms.confluxmap.core.tile.TileService;
 import cn.net.rms.confluxmap.core.trail.PlayerTrail;
 import cn.net.rms.confluxmap.core.trail.PlayerTrailProjection;
-import cn.net.rms.confluxmap.core.update.UpdateCheckService;
 import cn.net.rms.confluxmap.core.util.TileMath;
 import cn.net.rms.confluxmap.core.util.TileViewport;
 import cn.net.rms.confluxmap.core.util.ChunkViewport;
@@ -281,7 +280,6 @@ public final class FullscreenMapScreen extends ConfluxScreen {
     private static final int SYNCING_TEXT_COLOR = 0xFFFFE066;
     private static final int SYNCED_TEXT_COLOR = 0xFF80E080;
     private static final int SYNC_FAILED_TEXT_COLOR = 0xFFFF7777;
-    private static final int UPDATE_TEXT_COLOR = 0xFFFFE066;
     /** Measure overlay: teal line reads over green/brown terrain without clashing with the amber annotation palette. */
     private static final int MEASURE_LINE_COLOR = 0xFF3FD1C7;
     private static final int MEASURE_PREVIEW_COLOR = 0x993FD1C7;
@@ -366,7 +364,6 @@ public final class FullscreenMapScreen extends ConfluxScreen {
     private final PlayerTrail playerTrail;
     private final StructureMarkerService structureMarkers;
     private final PortalService portals;
-    private final UpdateCheckService updateCheck;
     private final ClientGroundTeleportService groundTeleport;
     private final ClientMultiworldService clientMultiworld;
     private final FullscreenMapBrowseService mapBrowser;
@@ -499,7 +496,6 @@ public final class FullscreenMapScreen extends ConfluxScreen {
         this.playerTrail = app.playerTrail();
         this.structureMarkers = app.structureMarkerService();
         this.portals = app.portalService();
-        this.updateCheck = app.updateCheck();
         this.groundTeleport = app.groundTeleportService();
         this.clientMultiworld = app.clientMultiworldService();
         this.mapBrowser = app.fullscreenMapBrowseService();
@@ -2921,7 +2917,6 @@ public final class FullscreenMapScreen extends ConfluxScreen {
         }
         drawScaleLabel(draw);
         drawCursorCoords(draw, mouseX, mouseY);
-        drawUpdateBadge(draw);
         drawManulAreaHover(draw, mouseX, mouseY);
         drawLocationMenu(draw);
     }
@@ -5101,17 +5096,6 @@ public final class FullscreenMapScreen extends ConfluxScreen {
      */
     private static String predictedBiomeName(final int cubiomesId) {
         return BiomeLabels.predictedDisplayName(cubiomesId);
-    }
-
-    /** Bottom-right corner: a passive notice while a newer release is known (the chat line carries the clickable link). */
-    private void drawUpdateBadge(final GuiDraw draw) {
-        final Optional<UpdateCheckService.UpdateInfo> info = updateCheck.available();
-        if (info.isEmpty()) {
-            return;
-        }
-        final String text = Texts.translatable("confluxmap.map.update_badge", info.get().latestVersion()).getString();
-        final int textWidth = this.textRenderer.getWidth(text);
-        draw.drawTextWithShadow(this.textRenderer, text, width - MARGIN - textWidth, height - MARGIN - 10, UPDATE_TEXT_COLOR);
     }
 
     private static String translatedBiomeName(final Identifier biomeId) {

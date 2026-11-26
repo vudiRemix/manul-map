@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import cn.net.rms.confluxmap.core.color.MapColorStyle;
 import cn.net.rms.confluxmap.core.model.DimensionId;
 import cn.net.rms.confluxmap.core.predict.StructureIndex;
-import cn.net.rms.confluxmap.core.survey.SurveyReminderSchedule;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -174,12 +173,6 @@ class ConfigIoTest {
             loaded.playerTrailDurationSeconds
         );
         assertEquals(ConfluxConfig.DEFAULT_PLAYER_TRAIL_DOT_SIZE, loaded.playerTrailDotSize);
-        assertEquals(0L, loaded.surveyReminderGameOpenMillis);
-        assertEquals(
-            SurveyReminderSchedule.FIRST_DELAY_MILLIS,
-            loaded.surveyReminderNextPromptAtMillis
-        );
-        assertFalse(loaded.surveyReminderDismissed);
         assertEquals(1.0, loaded.minimapPositionX);
         assertEquals(0.0, loaded.minimapPositionY);
         assertTrue(loaded.minimapHudAvoidance);
@@ -209,9 +202,6 @@ class ConfigIoTest {
         assertTrue(rewritten.contains("\"playerTrailDurationSeconds\""));
         assertFalse(rewritten.contains("\"playerTrailDurationMinutes\""));
         assertTrue(rewritten.contains("\"playerTrailDotSize\""));
-        assertTrue(rewritten.contains("\"surveyReminderGameOpenMillis\""));
-        assertTrue(rewritten.contains("\"surveyReminderNextPromptAtMillis\""));
-        assertTrue(rewritten.contains("\"surveyReminderDismissed\""));
         assertTrue(rewritten.contains("\"minimapPositionX\": 1.0"));
         assertTrue(rewritten.contains("\"minimapPositionY\": 0.0"));
         assertTrue(rewritten.contains("\"minimapHudAvoidance\": true"));
@@ -472,22 +462,6 @@ class ConfigIoTest {
         assertTrue(rewritten.contains("\"schemaVersion\": " + ConfluxConfig.SCHEMA_VERSION));
         assertTrue(rewritten.contains("\"playerTrailDurationSeconds\": 60"));
         assertFalse(rewritten.contains("\"playerTrailDurationMinutes\""));
-    }
-
-    @Test
-    void surveyReminderStateRoundTrips(@TempDir final Path tmp) {
-        final ConfigIo io = new ConfigIo(tmp.resolve("config.json"), LOGGER);
-        final ConfluxConfig config = new ConfluxConfig();
-        config.surveyReminderGameOpenMillis = 12_345L;
-        config.surveyReminderNextPromptAtMillis = 67_890L;
-        config.surveyReminderDismissed = true;
-
-        io.save(config);
-        final ConfluxConfig loaded = io.load();
-
-        assertEquals(12_345L, loaded.surveyReminderGameOpenMillis);
-        assertEquals(67_890L, loaded.surveyReminderNextPromptAtMillis);
-        assertTrue(loaded.surveyReminderDismissed);
     }
 
     @Test

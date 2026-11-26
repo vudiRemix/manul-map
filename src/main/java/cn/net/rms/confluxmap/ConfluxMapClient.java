@@ -36,8 +36,6 @@ import cn.net.rms.confluxmap.core.task.MapExecutors;
 import cn.net.rms.confluxmap.core.task.SessionGuard;
 import cn.net.rms.confluxmap.core.tile.TileService;
 import cn.net.rms.confluxmap.core.trail.PlayerTrail;
-import cn.net.rms.confluxmap.core.update.GithubReleaseFetcher;
-import cn.net.rms.confluxmap.core.update.UpdateCheckService;
 import cn.net.rms.confluxmap.core.waypoint.CrossWorldWaypointService;
 import cn.net.rms.confluxmap.core.waypoint.WaypointRenderCatalog;
 import cn.net.rms.confluxmap.core.waypoint.WaypointService;
@@ -53,7 +51,6 @@ import cn.net.rms.confluxmap.mc.net.CompanionSession;
 import cn.net.rms.confluxmap.mc.net.ChunkLoadStateClient;
 import cn.net.rms.confluxmap.mc.net.MapSyncClient;
 import cn.net.rms.confluxmap.mc.net.shared.SharedWaypointClient;
-import cn.net.rms.confluxmap.mc.platform.UnsupportedPlatformWarningNotifier;
 import cn.net.rms.confluxmap.mc.portal.PortalScanHandler;
 import cn.net.rms.confluxmap.mc.portal.PortalScanService;
 import cn.net.rms.confluxmap.mc.predict.PredictionBootstrap;
@@ -66,7 +63,6 @@ import cn.net.rms.confluxmap.mc.radar.EntityRadarScanner;
 import cn.net.rms.confluxmap.mc.render.TileTextureManager;
 import cn.net.rms.confluxmap.mc.render.Mesh;
 import cn.net.rms.confluxmap.mc.snapshot.ChunkCaptureService;
-import cn.net.rms.confluxmap.mc.survey.SurveyReminderNotifier;
 import cn.net.rms.confluxmap.mc.teleport.ClientGroundTeleportService;
 import cn.net.rms.confluxmap.mc.trail.PlayerTrailTracker;
 import cn.net.rms.confluxmap.mc.ui.hud.MinimapHudRenderer;
@@ -75,7 +71,6 @@ import cn.net.rms.confluxmap.mc.ui.DatapackBiomeNameService;
 import cn.net.rms.confluxmap.mc.ui.UiResourceReloadListener;
 import cn.net.rms.confluxmap.mc.ui.UiResourceTheme;
 import cn.net.rms.confluxmap.mc.ui.screen.FullscreenMapViewState;
-import cn.net.rms.confluxmap.mc.update.UpdateNotifier;
 import cn.net.rms.confluxmap.mc.ui.world.WaypointWorldRenderer;
 import cn.net.rms.confluxmap.mc.ui.world.WaypointHighlightState;
 import cn.net.rms.confluxmap.mc.ui.world.WaypointItemHudRenderer;
@@ -157,10 +152,6 @@ public final class ConfluxMapClient implements ClientModInitializer {
     private CorrectionStore correctionStore;
     private MapSyncClient mapSyncClient;
     private ChunkLoadStateClient chunkLoadStateClient;
-    private UpdateCheckService updateCheck;
-    private UpdateNotifier updateNotifier;
-    private SurveyReminderNotifier surveyReminderNotifier;
-    private UnsupportedPlatformWarningNotifier unsupportedPlatformWarningNotifier;
     private ClientGroundTeleportService groundTeleportService;
     private Keybinds keybinds;
     private CustomMarkerService customMarkerService;
@@ -180,11 +171,7 @@ public final class ConfluxMapClient implements ClientModInitializer {
             ConfluxMapMod.LOGGER
         );
         config = configIo.load();
-        surveyReminderNotifier = new SurveyReminderNotifier(client, config, configIo);
-        unsupportedPlatformWarningNotifier = new UnsupportedPlatformWarningNotifier(
-            client, config, configIo
-        );
-        unsupportedPlatformWarningNotifier.register();
+        // Manulcraft: no update check, survey reminder or unsupported-platform screen.
         final Path confluxRoot = FabricLoader.getInstance().getGameDir().resolve(ConfluxMapMod.ID);
         final Path cacheRoot = confluxRoot.resolve("cache");
         executors = new MapExecutors();
@@ -442,17 +429,6 @@ public final class ConfluxMapClient implements ClientModInitializer {
             datapackBiomeNames
         );
 
-        updateCheck = new UpdateCheckService(
-            ConfluxMapMod.getVersion(),
-            GithubReleaseFetcher.confluxMapReleases(ConfluxMapMod.getVersion()),
-            ConfluxMapMod.LOGGER
-        );
-        if (config.updateCheckEnabled) {
-            updateCheck.checkAsync();
-        }
-        updateNotifier = new UpdateNotifier(client, updateCheck);
-        updateNotifier.register();
-        surveyReminderNotifier.register();
 
         keybinds = new Keybinds(config, configIo, layerSelector);
         clientMultiworldService.bindOpenMapKeyDisplayName(keybinds::openMapKeyDisplayName);
@@ -513,7 +489,6 @@ public final class ConfluxMapClient implements ClientModInitializer {
         sessionTracker.endSession();
         mapExportService.close();
         correctionStore.flush();
-        surveyReminderNotifier.flush();
         configIo.save(config);
         entityIconManager.close();
         chunkCapture.close();
@@ -721,14 +696,6 @@ public final class ConfluxMapClient implements ClientModInitializer {
 
     public SharedWaypointClient sharedWaypoints() {
         return sharedWaypoints;
-    }
-
-    public UpdateCheckService updateCheck() {
-        return updateCheck;
-    }
-
-    public void dismissSurveyReminder() {
-        surveyReminderNotifier.dismiss();
     }
 
     public ClientGroundTeleportService groundTeleportService() {

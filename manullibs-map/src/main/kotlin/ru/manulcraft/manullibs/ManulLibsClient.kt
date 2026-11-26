@@ -13,6 +13,7 @@ import net.minecraft.client.MinecraftClient
 import net.minecraft.client.option.KeyBinding
 import net.minecraft.client.util.InputUtil
 import net.minecraft.text.Text
+import net.minecraft.util.Identifier
 import org.lwjgl.glfw.GLFW
 import org.slf4j.LoggerFactory
 import ru.manulcraft.manullibs.map.MapActions
@@ -61,7 +62,8 @@ class ManulLibsClient : ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> ServerState.reset() }
 
         val toggleTowns = KeyBindingHelper.registerKeyBinding(
-            KeyBinding("key.manullibs.toggle_towns", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "category.manullibs")
+            KeyBinding("key.manullibs.toggle_towns", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G,
+                KeyBinding.Category.create(Identifier.of("manullibs", "main")))
         )
         // В полноэкранной карте клавиши получает экран, а не игра — отдаём ему проверку кода.
         ManulGate.setAreaToggleKey { code -> KeyBindingHelper.getBoundKeyOf(toggleTowns).code == code }

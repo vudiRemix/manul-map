@@ -15,5 +15,6 @@
   "manullibs.map.action.site.tooltip": "Open this place on map.manulcraft.com",
   "manullibs.map.mark_name.town": "Town marker name",
   "manullibs.map.mark_name.public": "Website marker name",
-  "manullibs.map.mark_name.field": "Name"
+  "manullibs.map.mark_name.field": "Name",
+  "key.category.manullibs.main": "ManulLibs (map)"
 }

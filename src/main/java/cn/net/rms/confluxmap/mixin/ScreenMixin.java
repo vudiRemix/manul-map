@@ -2,7 +2,6 @@ package cn.net.rms.confluxmap.mixin;
 
 import cn.net.rms.confluxmap.ConfluxMapClient;
 import cn.net.rms.confluxmap.compat.MinecraftAccess;
-import cn.net.rms.confluxmap.core.survey.SurveyReminderClickPayload;
 import cn.net.rms.confluxmap.core.waypoint.chat.WaypointChatClickPayload;
 import cn.net.rms.confluxmap.core.waypoint.chat.WaypointChatCodec;
 import cn.net.rms.confluxmap.compat.Texts;
@@ -91,15 +90,6 @@ public abstract class ScreenMixin {
         final Screen parent
     ) {
         final String clickValue = clickEvent == null ? null : Texts.clickValue(clickEvent);
-        if (SurveyReminderClickPayload.isDismiss(clickValue)) {
-            if (clickEvent.getAction() == ClickEvent.Action.COPY_TO_CLIPBOARD) {
-                final ConfluxMapClient confluxMap = ConfluxMapClient.get();
-                if (confluxMap != null) {
-                    confluxMap.dismissSurveyReminder();
-                }
-            }
-            return true;
-        }
         if (clickValue == null || !WaypointChatClickPayload.hasPrivatePrefix(clickValue)) {
             return false;
         }
